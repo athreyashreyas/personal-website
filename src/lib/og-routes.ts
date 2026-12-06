@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { formatDate } from './format';
 import type { OgCard } from './og';
 import { usedTags } from './tags';
+import { site } from './site';
 
 /**
  * Every OG card the build should produce.
@@ -13,7 +14,8 @@ import { usedTags } from './tags';
  * never rendered.
  *
  * Section index cards repeat the sub-line each page shows under its heading,
- * so the card and the page say the same thing.
+ * so the card and the page say the same thing. Their wording lives in
+ * src/content/site.yaml (`card` on each page).
  */
 export async function ogCards(): Promise<OgCard[]> {
   const [writing, projects, tags] = await Promise.all([
@@ -22,30 +24,21 @@ export async function ogCards(): Promise<OgCard[]> {
     usedTags(),
   ]);
 
+  const p = site.pages;
+  const section = (path: string, text: { heading: string; card: string }) => ({
+    path,
+    eyebrow: text.heading,
+    title: text.card,
+  });
+
   return [
-    {
-      path: 'home',
-      eyebrow: 'Personal site',
-      title: 'Writing, projects, and a bit of a self-portrait',
-    },
-    { path: 'about', eyebrow: 'About', title: 'Who is actually writing all this' },
-    { path: 'writing', eyebrow: 'Writing', title: 'Notes and longer pieces, most recent first' },
-    {
-      path: 'projects',
-      eyebrow: 'Projects',
-      title: "Things I've built, with the honest version of how they went",
-    },
-    {
-      path: 'recommendations',
-      eyebrow: 'Recommendations',
-      title: 'Books, links, tools, and interesting things worth your time',
-    },
-    {
-      path: 'lab',
-      eyebrow: 'Lab',
-      title: "One-off interactive things that don't belong anywhere else",
-    },
-    { path: 'tags', eyebrow: 'Tags', title: 'Everything on this site, by idea' },
+    { path: 'home', eyebrow: p.home.cardEyebrow, title: p.home.card },
+    section('about', p.about),
+    section('writing', p.writing),
+    section('projects', p.projects),
+    section('recommendations', p.recommendations),
+    section('lab', p.lab),
+    section('tags', p.tags),
 
     ...writing.map((entry) => ({
       path: `writing/${entry.id}`,

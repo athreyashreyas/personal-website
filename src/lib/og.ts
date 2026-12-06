@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
+import { site } from './site';
 
 /** The card a page's og:image is drawn from. */
 export type OgCard = {
@@ -149,7 +150,7 @@ function card({ eyebrow, title, meta }: OgCard) {
               fontSize: 26,
             },
             [
-              el('div', { display: 'flex', color: INK }, 'Shreyas Athreya'),
+              el('div', { display: 'flex', color: INK }, site.name),
               meta ? el('div', { display: 'flex', color: MUTED, fontSize: 22 }, meta) : null,
             ],
           ),

@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { usedTags } from '../../lib/tags';
+import { site } from '../../lib/site';
+
+const text = site.pages.tags;
 
 // Driven by what is actually tagged, not by the vocabulary: a tag entry
 // created in the CMS but not yet applied to anything has no page, so it
@@ -10,14 +13,12 @@ const total = tags.reduce((sum, tag) => sum + tag.count, 0);
 ---
 
 <BaseLayout
-  title="Tags"
-  description="Every post, project, and recommendation on this site, grouped by idea."
+  title={text.title}
+  description={text.description}
 >
   <header class="page-head">
-    <h1><span class="hl-title">Tags</span></h1>
-    <p class="page-sub">
-      Find what suits your fancy and search according to tags and themes.
-    </p>
+    <h1><span class="hl-title">{text.heading}</span></h1>
+    {text.subtitle && <p class="page-sub">{text.subtitle}</p>}
   </header>
 
   {

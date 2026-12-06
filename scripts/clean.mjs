@@ -21,12 +21,18 @@
  * This clears the generated directories and the duplicates inside them. It does
  * NOT touch .git — stray copies in there are inert, but they're yours to remove.
  *
- * Run directly (`npm run clean`) or via the `prebuild` hook in package.json.
+ * Run directly (`npm run clean`) when the dev server misbehaves. `npm start`
+ * reuses killStrays() to free the ports before it boots.
+ *
+ * The `prebuild` hook passes `--build`, which only clears dist. It used to run
+ * the full clean, which had two side effects on every build: it killed a dev
+ * server you had running in another tab, and it deleted node_modules/.vite, so
+ * the next `npm start` re-bundled ~380 Keystatic modules from scratch.
  */
 import { execSync } from 'node:child_process';
 import { rmSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // fileURLToPath, not `.pathname`: the latter hands back a percent-encoded URL
 // path, so a project living under a directory with a space in it ("My
@@ -34,12 +40,19 @@ import { fileURLToPath } from 'node:url';
 // finds no dev server and rmSync silently clears nothing.
 const root = fileURLToPath(new URL('..', import.meta.url));
 const quiet = process.argv.includes('--quiet');
+const buildOnly = process.argv.includes('--build');
 const log = (...a) => !quiet && console.log(...a);
 
 /** Kill anything still holding this project's dev server or its esbuild service. */
-function killStrays() {
+export function killStrays({ silent = false } = {}) {
   // Matched on the project path so a dev server for another repo is left alone.
-  const patterns = [`${root}node_modules/.bin/astro`, `${root}node_modules/vite`];
+  const patterns = [
+    `${root}node_modules/.bin/astro`,
+    `${root}node_modules/astro/`,
+    `${root}node_modules/vite`,
+    `${root}scripts/editor-server.mjs`,
+    `${root}scripts/start.mjs`,
+  ];
   let killed = 0;
   for (const p of patterns) {
     try {
@@ -62,12 +75,13 @@ function killStrays() {
       /* pgrep exits non-zero when nothing matches */
     }
   }
-  log(killed ? `· killed ${killed} stray process${killed === 1 ? '' : 'es'}` : '· no stray processes');
+  if (!silent) log(killed ? `· killed ${killed} stray process${killed === 1 ? '' : 'es'}` : '· no stray processes');
+  return killed;
 }
 
 /** Generated directories. All regenerate; none are worth keeping when suspect. */
-function clearCaches() {
-  for (const dir of ['node_modules/.vite', '.astro', 'dist']) {
+function clearCaches(dirs = ['node_modules/.vite', '.astro', 'dist']) {
+  for (const dir of dirs) {
     const path = join(root, dir);
     if (!existsSync(path)) continue;
     rmSync(path, { recursive: true, force: true });
@@ -105,6 +119,14 @@ function reportDuplicates() {
   }
 }
 
-killStrays();
-clearCaches();
-reportDuplicates();
+// Only when run as a script, so start.mjs can import killStrays without
+// wiping anything.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (buildOnly) {
+    clearCaches(['dist']);
+  } else {
+    killStrays();
+    clearCaches();
+    reportDuplicates();
+  }
+}

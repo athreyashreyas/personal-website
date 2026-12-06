@@ -6,6 +6,9 @@ import { orderLabItems } from '../../lib/ordering';
 // for why they're passed in rather than imported by the MDX itself.
 import { embedComponents } from '../../components/embeds';
 import { slugify } from '../../lib/format';
+import { site } from '../../lib/site';
+
+const text = site.pages.lab;
 
 // Editable in the CMS under "Lab page" (src/content/lab.mdx): a freeform intro
 // plus a list of things, ordered newest-first unless "Use manual order" is on.
@@ -14,12 +17,12 @@ const items = orderLabItems(entry.data.manualOrder, entry.data.items);
 ---
 
 <BaseLayout
-  title="Lab"
-  description="One-off interactive things: games, visualizations, and artefacts that don't belong anywhere else."
+  title={text.title}
+  description={text.description}
   prose={false}
 >
   <article class="lab">
-    <h1><span class="hl-title">Lab</span></h1>
+    <h1><span class="hl-title">{text.heading}</span></h1>
 
     <div class="intro"><Content components={embedComponents} /></div>
 

@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import SiteScripts from '../components/SiteScripts.astro';
 import SearchPalette from '../components/SearchPalette.astro';
 import { ogImageFor } from '../lib/og-routes';
+import { site } from '../lib/site';
 
 interface Props {
   title: string;
@@ -18,12 +19,12 @@ interface Props {
 
 const {
   title,
-  description = 'The personal site of Shreyas Athreya — writing, projects, and a bit of a self-portrait.',
+  description = site.description,
   prose = true,
   ogType = 'website',
 } = Astro.props;
 
-const siteName = 'Shreyas Athreya';
+const siteName = site.name;
 const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
 
 // Absolute URLs, derived from `site` in astro.config.mjs. Crawlers and every

@@ -3,6 +3,9 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectLinks from '../../components/ProjectLinks.astro';
 import ProjectLogo from '../../components/ProjectLogo.astro';
+import { site } from '../../lib/site';
+
+const text = site.pages.projects;
 
 const projects = (await getCollection('projects')).sort((a, b) => {
   const at = a.data.date?.getTime() ?? 0;
@@ -11,10 +14,10 @@ const projects = (await getCollection('projects')).sort((a, b) => {
 });
 ---
 
-<BaseLayout title="Projects">
+<BaseLayout title={text.title} description={text.description}>
   <header class="page-head">
-    <h1><span class="hl-title">Projects</span></h1>
-    <p class="page-sub">Things I've built, with the honest version of how they went.</p>
+    <h1><span class="hl-title">{text.heading}</span></h1>
+    {text.subtitle && <p class="page-sub">{text.subtitle}</p>}
   </header>
 
   <ul class="project-list">

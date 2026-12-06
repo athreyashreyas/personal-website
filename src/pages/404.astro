@@ -3,26 +3,21 @@
 // path automatically — no redirect rule needed. Without it a mistyped URL got
 // Netlify's own default page: no nav, no theme, no way back into the site.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/site';
 
-const elsewhere = [
-  { href: '/writing', label: 'Writing', note: 'Notes and longer pieces.' },
-  { href: '/projects', label: 'Projects', note: "Things I've built." },
-  { href: '/recommendations', label: 'Recommendations', note: 'Books, links, and tools.' },
-  { href: '/lab', label: 'Lab', note: 'Interactive one-offs.' },
-];
+// Edited in src/content/site.yaml (`pages.notFound`).
+const text = site.pages.notFound;
+const elsewhere = text.links;
 ---
 
 <BaseLayout
-  title="Page not found"
-  description="That page doesn't exist — but here's the rest of the site."
+  title={text.title}
+  description={text.description}
 >
   <header class="page-head">
-    <p class="meta">Error 404</p>
-    <h1><span class="hl-title">This page doesn't exist</span></h1>
-    <p class="page-sub">
-      The link may be out of date, or the address slightly off. Nothing here is
-      lost on purpose. Try one of these instead.
-    </p>
+    <p class="meta">{text.eyebrow}</p>
+    <h1><span class="hl-title">{text.heading}</span></h1>
+    <p class="page-sub">{text.subtitle}</p>
   </header>
 
   <ul class="elsewhere">
@@ -36,7 +31,7 @@ const elsewhere = [
     }
   </ul>
 
-  <p class="home"><a href="/">Back to the home page</a></p>
+  <p class="home"><a href="/">{text.homeLink}</a></p>
 </BaseLayout>
 
 <style>

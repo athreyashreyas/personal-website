@@ -7,10 +7,11 @@
     "node": "^20.3.0 || ^22.0.0 || >=24.0.0"
   },
   "scripts": {
+    "start": "node scripts/start.mjs",
+    "publish": "node scripts/content.mjs publish",
     "dev": "astro dev",
     "dev:site-only": "SITE_ONLY=1 astro dev",
     "edit": "node scripts/editor-server.mjs",
-    "start": "astro dev",
     "build": "astro build",
     "check": "astro check",
     "preview": "astro preview",
@@ -21,7 +22,7 @@
     "content:history": "node scripts/content.mjs history",
     "content:restore": "node scripts/content.mjs restore",
     "clean": "node scripts/clean.mjs",
-    "prebuild": "node scripts/clean.mjs --quiet"
+    "prebuild": "node scripts/clean.mjs --quiet --build"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",

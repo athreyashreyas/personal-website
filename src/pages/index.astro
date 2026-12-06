@@ -2,12 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Figure from '../components/Figure.astro';
 import { renderPage } from '../lib/pages';
+import { site } from '../lib/site';
 
 // Editable in the CMS under "Home intro" (src/content/home.mdx).
 const { Content } = await renderPage('home');
 ---
 
-<BaseLayout title="Shreyas Athreya">
+<BaseLayout title={site.name}>
   <section class="intro">
     <Content />
 

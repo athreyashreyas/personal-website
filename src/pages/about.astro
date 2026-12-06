@@ -1,14 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { renderPage } from '../lib/pages';
+import { site } from '../lib/site';
+
+const text = site.pages.about;
 
 // Editable in the CMS under "About page" (src/content/about.mdx).
 const { Content } = await renderPage('about');
 ---
 
-<BaseLayout title="About">
+<BaseLayout title={text.title} description={text.description}>
   <article class="prose">
-    <h1><span class="hl-title">About</span></h1>
+    <h1><span class="hl-title">{text.heading}</span></h1>
     <Content />
   </article>
 </BaseLayout>

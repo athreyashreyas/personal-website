@@ -40,6 +40,14 @@ const COLLECTIONS = {
     fields: [],
     entries: [
       {
+        // Not markdown: the whole YAML file, edited as text so its comments
+        // survive. Every heading, subtitle, nav label and footer link.
+        id: 'site',
+        label: 'Headings & site text',
+        file: 'src/content/site.yaml',
+        raw: true,
+      },
+      {
         id: 'home',
         label: 'Home intro',
         file: 'src/content/home.mdx',
@@ -313,9 +321,46 @@ function entryFilePath(key, id) {
   return assertInside(dir, path.join(dir, `${id}.mdx`));
 }
 
+/** The singleton entry definition for `id`, if this is a singleton. */
+function singletonEntry(key, id) {
+  const def = collectionOrThrow(key);
+  return def.kind === 'singleton' ? def.entries.find((x) => x.id === id) : undefined;
+}
+
+/**
+ * Checks a site.yaml edit before it touches disk. Only structural — the full
+ * per-key validation is src/lib/site.ts, which the dev server runs on reload —
+ * but this catches the common slip (an unquoted colon) with a readable message
+ * instead of a broken page.
+ */
+function validateSiteYaml(text) {
+  let data;
+  try {
+    data = yaml.load(text);
+  } catch (err) {
+    const e = new Error(
+      `Not saved: that isn't valid YAML (line ${(err.mark?.line ?? 0) + 1}). ` +
+        'Wrap a value in "quotes" if it contains a colon.',
+    );
+    e.status = 400;
+    throw e;
+  }
+  const missing = ['name', 'description', 'nav', 'footer', 'pages'].filter(
+    (k) => !data || typeof data !== 'object' || !(k in data),
+  );
+  if (missing.length) {
+    const e = new Error(`Not saved: missing top-level ${missing.join(', ')}.`);
+    e.status = 400;
+    throw e;
+  }
+}
+
 async function readEntry(key, id) {
   const def = collectionOrThrow(key);
   const filePath = entryFilePath(key, id);
+  if (singletonEntry(key, id)?.raw) {
+    return { id, fields: {}, body: await readFile(filePath, 'utf8') };
+  }
   const raw = await readFile(filePath, 'utf8').catch(() => '---\n{}\n---\n\n');
   const { data, body } = parseFrontmatter(raw);
   return {
@@ -328,6 +373,12 @@ async function readEntry(key, id) {
 async function writeEntry(key, id, fields, body) {
   const def = collectionOrThrow(key);
   const filePath = entryFilePath(key, id);
+
+  if (singletonEntry(key, id)?.raw) {
+    validateSiteYaml(body);
+    await writeFile(filePath, body.replace(/\n*$/, '\n'), 'utf8');
+    return;
+  }
 
   const existing = await readFile(filePath, 'utf8').catch(() => null);
   const previous = existing === null ? null : parseFrontmatter(existing);
@@ -541,7 +592,7 @@ function schemaForClient() {
       label: def.label,
       fields: def.fields,
       listColumns: def.listColumns,
-      entries: def.kind === 'singleton' ? def.entries.map((e) => ({ id: e.id, label: e.label })) : undefined,
+      entries: def.kind === 'singleton' ? def.entries.map((e) => ({ id: e.id, label: e.label, raw: !!e.raw })) : undefined,
     };
   }
   return out;
@@ -608,7 +659,7 @@ server.listen(PORT, '127.0.0.1', () => {
   const url = `http://localhost:${PORT}`;
   console.log(`\n  Editor running at \x1b[1m${url}\x1b[0m`);
   console.log('  Writes go straight to src/content and public/images on disk.');
-  console.log('  Review with `npm run dev`, then `npm run content:publish` when ready.\n');
+  console.log('  Preview at http://localhost:4321 (npm start runs both), then `npm run publish` when ready.\n');
   if (process.platform === 'darwin' && !process.env.EDITOR_NO_OPEN) {
     exec(`open ${url}`, () => {});
   }

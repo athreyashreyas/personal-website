@@ -1,15 +1,14 @@
 ---
-// Update these as needed.
+import { site } from '../lib/site';
+
+// Edited in src/content/site.yaml (`name` and `footer`).
 const year = new Date().getFullYear();
-const github = 'https://github.com/athreyashreyas';
-const linkedin = 'https://www.linkedin.com/in/shreyasathreya/';
-const email = 'athreya.shreyas@gmail.com';
-const resume = 'https://athreyashreyas.github.io/resume/resume_latest.pdf';
+const { github, linkedin, email, resume } = site.footer;
 ---
 
 <footer class="site-footer" transition:persist>
   <p class="line">
-    <span>© {year} Shreyas Athreya</span>
+    <span>© {year} {site.name}</span>
 
     <span class="icons">
       <a class="icon-link" href={github} rel="me" aria-label="GitHub" title="GitHub">

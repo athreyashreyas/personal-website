@@ -7,35 +7,80 @@ the spec in [`personal-site-spec.md`](./personal-site-spec.md).
 Requires Node 20.3+, 22, or 24 (see `.node-version`; Node 21 is not supported
 by Astro).
 
-## Develop
+## Day to day: three steps
 
 ```sh
-npm install
-npm run dev            # http://localhost:4321  (site + CMS at /keystatic)
-npm run dev:site-only  # same, minus Keystatic — fastest cold start
-npm run edit           # http://localhost:4322  the lightweight editor (below)
-npm run build          # outputs to dist/  (static; CMS excluded)
-npm run preview        # serve the production build locally
-npm run check          # typecheck .astro/.ts (astro check) — run before pushing
+npm start          # 1. boot: site + editor, opens both in the browser
+                   # 2. edit: in the editor, Keystatic, or any text editor
+npm run publish    # 3. publish: checks it builds, commits, pushes → live
 ```
+
+**`npm start`** is the only command you need to remember. It checks your Node
+version, installs dependencies if they're missing or `package-lock.json`
+changed (fresh clone, moved folder, a pull that bumped a package), stops any
+dev server a previous run left behind, then starts:
+
+| | URL | for |
+|---|---|---|
+| Site | http://localhost:4321 | live preview, reloads on every save |
+| Editor | http://localhost:4322 | headings & site text, home/about text, posts, projects, images |
+| Full CMS | http://localhost:4321/keystatic | rich editor, tags, ordering, Lab items |
+
+Ready in ~2s on a warm start. Ctrl+C stops everything; running `npm start`
+again while it's already up just restarts it.
+
+**`npm run publish`** shows what changed, builds the site once to make sure
+Cloudflare will be able to (a few seconds, catches a broken heading file or bad
+frontmatter before it goes anywhere), asks before committing, then syncs with
+GitHub and pushes. Content edits are always included; changes to templates,
+styles or scripts are listed separately and you're asked whether to include
+them. Add a label with `npm run publish -- "rewrote the about page"`.
+
+### Changing headings and short text
+
+Every heading, subtitle, nav label, footer link, meta description and
+social-card line lives in **`src/content/site.yaml`**. Edit it in the editor
+(*Headings & site text*) or any text editor. The long prose stays in its own
+files (`home.mdx`, `about.mdx`, `lab.mdx`, posts, projects).
+
+A typo there fails loudly with the name of the key that's wrong
+(`pages.projects.heading: Required`), in the browser while you edit and in
+`npm run publish` before anything is pushed. If a value contains a colon, wrap
+it in quotes.
+
+### Other commands
+
+```sh
+npm run dev            # astro dev on its own (no editor, unfiltered output)
+npm run dev:site-only  # same, minus Keystatic
+npm run edit           # the quick editor on its own
+npm run build          # outputs to dist/ (static; CMS excluded)
+npm run preview        # serve the production build locally
+npm run check          # typecheck .astro/.ts
+npm run clean          # kill stray dev servers + clear all caches (if things get weird)
+```
+
+Requires Node 20.3+, 22, or 24 (see `.node-version`; Node 21 is not supported
+by Astro).
 
 ## Two ways to edit content
 
 Both write the same plain files into `src/content` and `public/images`, and
 both are local-only:
 
-- **`npm run dev` → /keystatic** — the full CMS: rich MDX editor, inline image
-  drag/paste, the project "stills" as blocks.
-- **`npm run edit`** — a dependency-free editor (plain `node:http`, no Vite, no
-  React) that starts instantly. Frontmatter fields, a Markdown textarea with a
-  small toolbar, and image upload. Good when you just want to fix a sentence.
+- **The editor (port 4322)** — dependency-free (plain `node:http`, no Vite, no
+  React), starts instantly. Site text, frontmatter fields, a Markdown textarea
+  with a small toolbar, and image upload. Good for fixing a sentence or a
+  heading.
+- **Keystatic (/keystatic)** — the full CMS: rich MDX editor, inline image
+  drag/paste, the project "stills" as blocks, tags and ordering.
 
 ## Adding content — the easy way (Keystatic CMS)
 
 This is the normal way to write posts and projects. No Markdown, no
 frontmatter by hand.
 
-1. Run `npm run dev`.
+1. Run `npm start`.
 2. Open **http://localhost:4321/keystatic**.
 3. Pick **Writing** or **Projects**, hit **＋ Create**, fill in the fields, and
    write the body in the rich editor — headings, **bold**, bullet lists,
@@ -61,7 +106,7 @@ anything without first showing you exactly what will change and asking:
 
 ```sh
 npm run content:status     # what you've changed since the last publish
-npm run content:publish    # save a restore point (commit) + push it live
+npm run publish            # check it builds, save a restore point (commit), push it live
 npm run content:undo       # throw away unpublished edits — a bad/wrong save
 npm run content:history    # list recent publishes you can go back to
 npm run content:restore -- 1   # bring back an earlier version (by number or hash)
@@ -74,15 +119,15 @@ Typical rescues:
   edits you haven't published yet).
 - **"I published something wrong and want to roll back."**
   → `npm run content:history` to find the good version, then
-  `npm run content:restore -- <number>`, review with `npm run dev`, and
-  `npm run content:publish` to make it live again.
+  `npm run content:restore -- <number>`, review with `npm start`, and
+  `npm run publish` to make it live again.
 
-> First time only: run `npm run content:publish` once to create your first
+> First time only: run `npm run publish` once to create your first
 > restore point. Until a version has been published, there's nothing for
 > `undo`/`restore` to fall back to (they'll tell you this rather than delete
 > anything).
 
-Prefer a custom label on a restore point? `npm run content:publish -- "fixed the Harmony write-up"`.
+Prefer a custom label on a restore point? `npm run publish -- "fixed the Harmony write-up"`.
 
 ## Adding content — by hand (optional)
 

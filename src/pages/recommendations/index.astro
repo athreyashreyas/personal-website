@@ -2,6 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { applyOrder } from '../../lib/ordering';
+import { site } from '../../lib/site';
+
+const text = site.pages.recommendations;
 
 // Newest first, except for whatever has been pinned on the CMS's Ordering
 // screen — see src/lib/ordering.ts.
@@ -36,12 +39,12 @@ const filterTags = [...counts.entries()]
   .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 ---
 
-<BaseLayout title="Recommendations">
+<BaseLayout title={text.title} description={text.description}>
   <header class="page-head">
-    <h1><span class="hl-title">Recommendations</span></h1>
-    <p class="page-sub">Books, links, tools, and interesting things worth your time.</p>
+    <h1><span class="hl-title">{text.heading}</span></h1>
+    {text.subtitle && <p class="page-sub">{text.subtitle}</p>}
     <p class="head-links meta">
-      <a href="/tags">Browse by tag across the whole site</a>
+      <a href="/tags">{text.tagLink}</a>
     </p>
   </header>
 
@@ -84,7 +87,7 @@ const filterTags = [...counts.entries()]
 
   {
     rendered.length === 0 ? (
-      <p class="meta">Nothing here yet.</p>
+      <p class="meta">{text.empty}</p>
     ) : (
       <ul class="rec-list">
         {rendered.map(({ item, Content }) => (

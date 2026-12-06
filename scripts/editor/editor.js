@@ -412,17 +412,24 @@ async function renderEditView(key, id) {
     }
   }
 
-  $main.appendChild(el('div', { class: 'body-label' }, ['Body']));
-  const textarea = el('textarea', { class: 'body-textarea' });
+  // The site-text entry is a YAML file edited as plain text: no markdown
+  // toolbar, no images, and a hint instead of the "Body" label.
+  const isRaw = isSingleton && def.entries.find((e) => e.id === id)?.raw;
+  $main.appendChild(
+    el('div', { class: 'body-label' }, [
+      isRaw ? 'src/content/site.yaml · edit the text after each colon, keep the indentation' : 'Body',
+    ]),
+  );
+  const textarea = el('textarea', { class: 'body-textarea', spellcheck: !isRaw });
   textarea.value = entry.body || '';
   textarea.addEventListener('input', () => markDirty(true));
+  if (isRaw) textarea.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
   // Collections keep one shared image directory (not per-entry — see
   // keystatic.config.tsx), so the id only matters for the "pages" singleton
   // lookup below; a not-yet-saved collection entry can still upload images.
   const imageCtx = { key: isSingleton ? 'pages' : key, id: isSingleton ? id : isNew ? 'new' : id };
-  const toolbar = buildToolbar(textarea, imageCtx);
-  $main.appendChild(toolbar);
+  if (!isRaw) $main.appendChild(buildToolbar(textarea, imageCtx));
   $main.appendChild(textarea);
 
   const actions = el('div', { class: 'actions' });

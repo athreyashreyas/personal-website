@@ -1,0 +1,88 @@
+# Every heading, subtitle, nav label and footer link on the site, in one place.
+#
+# Edit any line, save, and the running dev server reloads the page. The long
+# prose (home intro, About, Lab, posts, projects) lives in its own .mdx file —
+# this file is only the short text around it.
+#
+#   heading      the big title at the top of the page
+#   subtitle     the line under the heading
+#   title        the browser-tab title (shown as "<title> · <name>")
+#   description  what search engines and link previews show
+#   card         the line on the page's social-share image
+#
+# Keep the quotes on any line that contains a colon or starts with a quote.
+
+name: Shreyas Athreya
+description: The personal site of Shreyas Athreya — writing, projects, and a bit of a self-portrait.
+
+nav:
+  - { label: Home, href: / }
+  - { label: Projects, href: /projects }
+  - { label: Writing, href: /writing }
+  - { label: Recommendations, href: /recommendations }
+  - { label: Lab, href: /lab }
+  - { label: About, href: /about }
+
+footer:
+  github: https://github.com/athreyashreyas
+  linkedin: https://www.linkedin.com/in/shreyasathreya/
+  email: athreya.shreyas@gmail.com
+  resume: https://athreyashreyas.github.io/resume/resume_latest.pdf
+
+pages:
+  home:
+    card: Writing, projects, and a bit of a self-portrait
+    cardEyebrow: Personal site
+
+  about:
+    title: About
+    heading: About
+    card: Who is actually writing all this
+
+  writing:
+    title: Writing
+    heading: Writing
+    subtitle: Notes and longer pieces, most recent first.
+    tagLink: Browse by tag
+    empty: Nothing published yet.
+    card: Notes and longer pieces, most recent first
+
+  projects:
+    title: Projects
+    heading: Projects
+    subtitle: Things I've built, with the honest version of how they went.
+    card: Things I've built, with the honest version of how they went
+
+  recommendations:
+    title: Recommendations
+    heading: Recommendations
+    subtitle: Books, links, tools, and interesting things worth your time.
+    tagLink: Browse by tag across the whole site
+    empty: Nothing here yet.
+    card: Books, links, tools, and interesting things worth your time
+
+  lab:
+    title: Lab
+    heading: Lab
+    description: "One-off interactive things: games, visualizations, and artefacts that don't belong anywhere else."
+    card: One-off interactive things that don't belong anywhere else
+
+  tags:
+    title: Tags
+    heading: Tags
+    subtitle: Find what suits your fancy and search according to tags and themes.
+    description: Every post, project, and recommendation on this site, grouped by idea.
+    card: Everything on this site, by idea
+
+  notFound:
+    title: Page not found
+    eyebrow: Error 404
+    heading: This page doesn't exist
+    subtitle: The link may be out of date, or the address slightly off. Nothing here is lost on purpose. Try one of these instead.
+    description: That page doesn't exist — but here's the rest of the site.
+    homeLink: Back to the home page
+    links:
+      - { label: Writing, href: /writing, note: Notes and longer pieces. }
+      - { label: Projects, href: /projects, note: "Things I've built." }
+      - { label: Recommendations, href: /recommendations, note: "Books, links, and tools." }
+      - { label: Lab, href: /lab, note: Interactive one-offs. }

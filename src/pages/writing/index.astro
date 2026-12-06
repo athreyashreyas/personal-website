@@ -4,6 +4,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, isoDate } from '../../lib/format';
 import { applyOrder } from '../../lib/ordering';
 import TagChips from '../../components/TagChips.astro';
+import { site } from '../../lib/site';
+
+const text = site.pages.writing;
 
 // Exclude drafts in production; keep them visible in dev for authoring.
 // Newest first, except for whatever has been pinned on the CMS's Ordering
@@ -17,16 +20,16 @@ const posts = applyOrder(
 );
 ---
 
-<BaseLayout title="Writing">
+<BaseLayout title={text.title} description={text.description}>
   <header class="page-head">
-    <h1><span class="hl-title">Writing</span></h1>
-    <p class="page-sub">Notes and longer pieces, most recent first.</p>
-    <p class="head-links meta"><a href="/tags">Browse by tag</a></p>
+    <h1><span class="hl-title">{text.heading}</span></h1>
+    {text.subtitle && <p class="page-sub">{text.subtitle}</p>}
+    <p class="head-links meta"><a href="/tags">{text.tagLink}</a></p>
   </header>
 
   {
     posts.length === 0 ? (
-      <p class="meta">Nothing published yet.</p>
+      <p class="meta">{text.empty}</p>
     ) : (
       <ul class="post-list">
         {posts.map((post) => (

@@ -1,16 +1,11 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../lib/site';
 
 const { pathname } = Astro.url;
 
-const links = [
-  { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/writing', label: 'Writing' },
-  { href: '/recommendations', label: 'Recommendations' },
-  { href: '/lab', label: 'Lab' },
-  { href: '/about', label: 'About' },
-];
+// Labels and order are edited in src/content/site.yaml (`nav`).
+const links = site.nav;
 
 // A link is current if the path matches exactly, or is a section root
 // that the current URL sits under (e.g. /writing/some-post). On client-side
